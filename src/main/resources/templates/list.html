@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>할 일 목록</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="container">
+    <h1>할 일 목록</h1>
+    <p th:if="${notice != null}" th:text="${notice}">안내</p>
+    <div class="toolbar">
+        <form th:action="@{/}" method="get" class="search-form">
+            <input type="text" name="keyword" placeholder="제목으로 검색" th:value="${keyword}">
+            <input type="text" name="tag" placeholder="태그로 검색" th:value="${tag}">
+            <select name="status">
+                <option value="">상태 전체</option>
+                <option th:each="s : ${T(com.example.todo.domain.Status).values()}" th:value="${s.name()}"
+                        th:text="${s.label}" th:selected="${s.name() == status}">할 일</option>
+            </select>
+            <select name="priority">
+                <option value="">우선순위 전체</option>
+                <option th:each="p : ${T(com.example.todo.domain.Priority).values()}" th:value="${p.name()}"
+                        th:text="${p.label}" th:selected="${p.name() == priority}">보통</option>
+            </select>
+            <input type="date" name="from" th:value="${from}" title="마감일 시작">
+            <input type="date" name="to" th:value="${to}" title="마감일 끝">
+            <input type="hidden" name="order" th:value="${order}">
+            <button type="submit">검색</button>
+        </form>
+        <a class="button" th:href="@{/todos/new}">등록</a>
+    </div>
+    <p class="sort">
+        정렬:
+        <a th:href="@{/(order='', keyword=${keyword}, tag=${tag}, status=${status}, priority=${priority}, from=${from}, to=${to})}"
+           th:classappend="${order != 'priority'} ? 'current'">등록순</a>
+        |
+        <a th:href="@{/(order='priority', keyword=${keyword}, tag=${tag}, status=${status}, priority=${priority}, from=${from}, to=${to})}"
+           th:classappend="${order == 'priority'} ? 'current'">우선순위 높은 순</a>
+    </p>
+    <p class="empty" th:if="${#lists.isEmpty(todos)}">할 일이 없습니다.</p>
+    <div th:if="${!#lists.isEmpty(todos)}">
+        <table>
+            <thead>
+            <tr>
+                    <th>번호</th>
+                <th>제목</th>
+                <th>태그</th>
+                <th>우선순위</th>
+                <th>마감일</th>
+                <th>상태</th>
+                <th>등록일</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="todo : ${todos}">
+                <td th:text="${todo.id}">1</td>
+                <td>
+                    <a th:href="@{/todos/{id}(id=${todo.id})}"
+                       th:text="${todo.title}"
+                       th:classappend="${todo.done} ? 'done'">제목</a>
+                </td>
+                <td>
+                    <span th:each="t : ${todo.tags}" class="tag" th:text="${t.name}">태그</span>
+                </td>
+                <td th:text="${todo.priority.label}">보통</td>
+                <td th:text="${todo.dueDate ?: '-'}">2026-12-31</td>
+                <td th:text="${todo.status.label}">할 일</td>
+                <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-23 10:00</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="pager" th:if="${page.totalPages > 1}">
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/(page=${page.number - 1}, keyword=${keyword}, tag=${tag}, status=${status}, priority=${priority}, from=${from}, to=${to}, order=${order})}">이전</a>
+        <span th:text="${page.number + 1} + ' / ' + ${page.totalPages}">1 / 1</span>
+        <a th:if="${page.hasNext()}"
+           th:href="@{/(page=${page.number + 1}, keyword=${keyword}, tag=${tag}, status=${status}, priority=${priority}, from=${from}, to=${to}, order=${order})}">다음</a>
+    </div>
+</div>
+</body>
+</html>
