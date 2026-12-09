@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>할 일 목록</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="container">
+    <h1>할 일 목록</h1>
+    <div class="toolbar">
+        <form th:action="@{/}" method="get" class="search-form">
+            <input type="text" name="keyword" placeholder="제목으로 검색" th:value="${keyword}">
+            <button type="submit">검색</button>
+        </form>
+        <a class="button" th:href="@{/todos/new}">등록</a>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(todos)}">할 일이 없습니다.</p>
+    <table th:if="${!#lists.isEmpty(todos)}">
+        <thead>
+        <tr>
+            <th>번호</th>
+            <th>제목</th>
+            <th>상태</th>
+            <th>등록일</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="todo : ${todos}">
+            <td th:text="${todo.id}">1</td>
+            <td>
+                <a th:href="@{/todos/{id}(id=${todo.id})}"
+                   th:text="${todo.title}"
+                   th:classappend="${todo.done} ? 'done'">제목</a>
+            </td>
+            <td th:text="${todo.done} ? '완료' : '미완료'">미완료</td>
+            <td th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-23 10:00</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

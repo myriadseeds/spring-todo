@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>할 일 상세</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div class="container">
+    <h1>할 일 상세</h1>
+    <p><strong>번호</strong> <span th:text="${todo.id}">1</span></p>
+    <p><strong>제목</strong> <span th:text="${todo.title}" th:classappend="${todo.done} ? 'done'">제목</span></p>
+    <p><strong>상태</strong> <span th:text="${todo.done} ? '완료' : '미완료'">미완료</span></p>
+    <p class="meta"><strong>등록일</strong> <span th:text="${#temporals.format(todo.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-23 10:00</span></p>
+    <div class="actions">
+        <a class="button" th:href="@{/todos/{id}/edit(id=${todo.id})}">수정</a>
+        <form th:action="@{/todos/{id}/delete(id=${todo.id})}" method="post">
+            <button class="button danger" type="submit">삭제</button>
+        </form>
+        <a class="button secondary" th:href="@{/}">목록</a>
+    </div>
+</div>
+</body>
+</html>
